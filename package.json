@@ -1,0 +1,24 @@
+{
+  "name": "murmuration-simulation",
+  "version": "1.0.0",
+  "description": "Advanced scientifically-accurate starling murmuration simulation",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server . -p 8000 -o",
+    "serve": "python serve.py",
+    "dev": "http-server . -p 8000 -o --cors"
+  },
+  "keywords": [
+    "murmuration",
+    "flocking",
+    "boids",
+    "simulation",
+    "canvas",
+    "javascript"
+  ],
+  "author": "Claude Code",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

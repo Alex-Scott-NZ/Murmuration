@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Murmuration Simulation</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="container">
+        <canvas id="canvas"></canvas>
+        
+        <div id="controls" class="control-panel">
+            <h2>Murmuration Controls</h2>
+            
+            <div class="control-section">
+                <h3>Population</h3>
+                <div class="control-group">
+                    <label for="birdCount">Bird Count: <span id="birdCountValue">1000</span></label>
+                    <input type="range" id="birdCount" min="100" max="5000" value="1000" step="100">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Flocking Parameters</h3>
+                <div class="control-group">
+                    <label for="separation">Separation: <span id="separationValue">0.08</span></label>
+                    <input type="range" id="separation" min="0.01" max="0.2" value="0.08" step="0.01">
+                </div>
+                <div class="control-group">
+                    <label for="alignment">Alignment: <span id="alignmentValue">0.15</span></label>
+                    <input type="range" id="alignment" min="0.01" max="0.5" value="0.15" step="0.01">
+                </div>
+                <div class="control-group">
+                    <label for="cohesion">Cohesion: <span id="cohesionValue">0.003</span></label>
+                    <input type="range" id="cohesion" min="0.0001" max="0.01" value="0.003" step="0.0001">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Behavior</h3>
+                <div class="control-group">
+                    <label for="speedMultiplier">Speed: <span id="speedMultiplierValue">1.0</span>x</label>
+                    <input type="range" id="speedMultiplier" min="0.1" max="3.0" value="1.0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="noiseIntensity">Noise: <span id="noiseIntensityValue">0.5</span></label>
+                    <input type="range" id="noiseIntensity" min="0" max="2" value="0.5" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="visualRange">Visual Range: <span id="visualRangeValue">35</span></label>
+                    <input type="range" id="visualRange" min="10" max="100" value="35" step="5">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Presets</h3>
+                <div class="button-group">
+                    <button class="preset-btn" data-preset="tight">Tight Flocking</button>
+                    <button class="preset-btn" data-preset="loose">Loose Exploration</button>
+                    <button class="preset-btn" data-preset="panic">Panic Mode</button>
+                    <button class="preset-btn" data-preset="streaming">Streaming</button>
+                    <button class="preset-btn" data-preset="unity">Unity</button>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Camera</h3>
+                <div class="control-group">
+                    <label for="zoom">Zoom: <span id="zoomValue">1.0</span>x</label>
+                    <input type="range" id="zoom" min="0.5" max="3.0" value="1.0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="groupTension">Group Tension: <span id="groupTensionValue">0.5</span></label>
+                    <input type="range" id="groupTension" min="0.1" max="1.0" value="0.5" step="0.05">
+                </div>
+                <div class="control-group">
+                    <label for="centerAttraction">Center Attraction: <span id="centerAttractionValue">0.0</span></label>
+                    <input type="range" id="centerAttraction" min="0" max="0.5" value="0.0" step="0.01">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Auto Mode</h3>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="autoMode"> Auto Mode (Dynamic Transitions)
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label for="transitionSpeed">Transition Speed: <span id="transitionSpeedValue">1.0</span>x</label>
+                    <input type="range" id="transitionSpeed" min="0.2" max="3.0" value="1.0" step="0.1">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Visual</h3>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="showTrails"> Show Trails
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="predatorMode"> Predator Mode (Mouse)
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label for="colorScheme">Color Scheme:</label>
+                    <select id="colorScheme">
+                        <option value="classic">Classic</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="thermal">Thermal</option>
+                        <option value="ocean">Ocean</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="button-group">
+                    <button id="copySettingsBtn" class="action-btn copy-btn">Copy Settings</button>
+                    <button id="resetBtn" class="action-btn">Reset Simulation</button>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <p>FPS: <span id="fps">60</span></p>
+                <p>Press <kbd>H</kbd> to hide controls</p>
+                <p>Press <kbd>R</kbd> to reset</p>
+                <p>Press <kbd>Space</kbd> to pause</p>
+                <p>Press <kbd>F</kbd> for fullscreen</p>
+                <p>Press <kbd>A</kbd> to toggle auto mode</p>
+                <p>Press <kbd>S</kbd> to toggle stats</p>
+            </div>
+        </div>
+
+        <div id="stats" class="stats-panel">
+            <div>Birds: <span id="birdCountStat">0</span></div>
+            <div>Avg Neighbors: <span id="avgNeighbors">0</span></div>
+            <div>Cohesion: <span id="cohesionStat">0</span></div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
