@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Murmuration Simulation</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        #canvas3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* Accordion Styles */
+        .accordion-header {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 12px 15px;
+            text-align: left;
+            width: 100%;
+            margin: 5px 0 0 0;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .accordion-header:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .accordion-header.active {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .accordion-content {
+            display: none;
+            padding: 0 15px 10px 15px;
+        }
+        
+        .accordion-content.active {
+            display: block;
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s;
+        }
+        
+        .accordion-header.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="canvas3d"></div>
+        
+        <!-- LEFT PANEL -->
+        <div id="leftControls" class="left-panel">
+            <h2>Environment & Space</h2>
+            
+            <!-- Environment & Appearance -->
+            <button class="accordion-header active">
+                <span>🌍 Environment</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content active">
+                <div class="control-group">
+                    <label for="dayNightMode">Day/Night Mode:</label>
+                    <select id="dayNightMode">
+                        <option value="night">🌙 Night</option>
+                        <option value="day">☀️ Day</option>
+                        <option value="dawn">🌅 Dawn</option>
+                        <option value="dusk">🌆 Dusk</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="creatureType">Creature Type:</label>
+                    <select id="creatureType">
+                        <option value="bird">🦅 Birds</option>
+                        <option value="fish">🐟 Fish</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="colorScheme">Color Scheme:</label>
+                    <select id="colorScheme">
+                        <option value="classic">Classic (White)</option>
+                        <option value="sunset">Sunset (Orange/Red)</option>
+                        <option value="ocean">Ocean (Blue/Green)</option>
+                        <option value="thermal">Thermal (Heat Map)</option>
+                        <option value="tropical">🐟 Tropical (Rainbow)</option>
+                        <option value="coral">🐟 Coral Reef (Warm)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Boundaries -->
+            <button class="accordion-header active">
+                <span>📦 Boundaries</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content active">
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="showBoundingBox" checked> Show Bounding Box
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label for="boundingWidth">Width: <span id="boundingWidthValue">800</span></label>
+                    <input type="range" id="boundingWidth" min="200" max="2000" value="800" step="50">
+                </div>
+                <div class="control-group">
+                    <label for="boundingHeight">Height: <span id="boundingHeightValue">600</span></label>
+                    <input type="range" id="boundingHeight" min="200" max="1500" value="600" step="50">
+                </div>
+                <div class="control-group">
+                    <label for="boundingDepth">Depth: <span id="boundingDepthValue">800</span></label>
+                    <input type="range" id="boundingDepth" min="200" max="2000" value="800" step="50">
+                </div>
+            </div>
+        </div>
+        
+        <!-- RIGHT PANEL -->
+        <div id="controls" class="control-panel">
+            <h2>Murmuration Controls</h2>
+
+            <!-- Population -->
+            <button class="accordion-header">
+                <span>🦅 Population</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="control-group">
+                    <label for="birdCount">Bird Count: <span id="birdCountValue">500</span></label>
+                    <input type="range" id="birdCount" min="100" max="2000" value="500" step="100">
+                </div>
+                <div class="control-group">
+                    <label for="groupCount">Number of Groups: <span id="groupCountValue">1</span></label>
+                    <input type="range" id="groupCount" min="1" max="5" value="1" step="1">
+                </div>
+                <div class="control-group">
+                    <label for="centerMagnetism">Center Magnetism: <span id="centerMagnetismValue">1.0</span></label>
+                    <input type="range" id="centerMagnetism" min="0.1" max="3.0" value="1.0" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="groupSeparation">Group Separation: <span id="groupSeparationValue">120</span></label>
+                    <input type="range" id="groupSeparation" min="50" max="300" value="120" step="10">
+                </div>
+            </div>
+
+            <!-- Flocking Parameters -->
+            <button class="accordion-header">
+                <span>🐦 Flocking Parameters</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="control-group">
+                    <label for="separation">Separation: <span id="separationValue">0.1</span></label>
+                    <input type="range" id="separation" min="0.01" max="0.2" value="0.1" step="0.01">
+                </div>
+                <div class="control-group">
+                    <label for="alignment">Alignment: <span id="alignmentValue">0.005</span></label>
+                    <input type="range" id="alignment" min="0.0" max="0.5" value="0.005" step="0.001">
+                </div>
+                <div class="control-group">
+                    <label for="cohesion">Cohesion: <span id="cohesionValue">0.002</span></label>
+                    <input type="range" id="cohesion" min="0.0" max="0.01" value="0.002" step="0.0001">
+                </div>
+            </div>
+
+            <!-- Behavior -->
+            <button class="accordion-header">
+                <span>⚡ Behavior</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="control-group">
+                    <label for="speedMultiplier">Speed: <span id="speedMultiplierValue">0.5</span>x</label>
+                    <input type="range" id="speedMultiplier" min="0.1" max="3.0" value="0.5" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="noiseIntensity">Noise: <span id="noiseIntensityValue">0.6</span></label>
+                    <input type="range" id="noiseIntensity" min="0" max="2" value="0.6" step="0.1">
+                </div>
+                <div class="control-group">
+                    <label for="visualRange">Visual Range: <span id="visualRangeValue">40</span></label>
+                    <input type="range" id="visualRange" min="10" max="100" value="40" step="5">
+                </div>
+                <div class="control-group">
+                    <label for="groupTension">Group Tension: <span id="groupTensionValue">0.4</span></label>
+                    <input type="range" id="groupTension" min="0.1" max="1.0" value="0.4" step="0.05">
+                </div>
+                <div class="control-group">
+                    <label for="centerAttraction">Center Attraction: <span id="centerAttractionValue">0.0</span></label>
+                    <input type="range" id="centerAttraction" min="0" max="0.5" value="0.0" step="0.01">
+                </div>
+            </div>
+
+            <!-- Camera -->
+            <button class="accordion-header">
+                <span>📷 Camera</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="control-group">
+                    <label for="cameraMode">Camera Mode:</label>
+                    <select id="cameraMode">
+                        <option value="free">📷 Free Camera</option>
+                        <option value="follow">🦅 Bird's Eye View</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="followBirdId">Follow Bird ID: <span id="followBirdIdValue">0</span></label>
+                    <input type="range" id="followBirdId" min="0" max="499" value="0" step="1">
+                </div>
+                <div class="control-group">
+                    <button id="nextBirdBtn" class="action-btn">➡️ Next Bird</button>
+                    <button id="prevBirdBtn" class="action-btn">⬅️ Previous Bird</button>
+                </div>
+                <div class="control-group">
+                    <label>
+                        <input type="checkbox" id="autoRotate"> Auto Rotate Camera (Free Mode Only)
+                    </label>
+                </div>
+                <div class="control-group">
+                    <label for="cameraDistance">Camera Distance: <span id="cameraDistanceValue">500</span></label>
+                    <input type="range" id="cameraDistance" min="200" max="1500" value="500" step="50">
+                </div>
+                <div class="control-group">
+                    <label for="followDistance">Follow Distance: <span id="followDistanceValue">20</span></label>
+                    <input type="range" id="followDistance" min="5" max="50" value="20" step="1">
+                </div>
+                <div class="control-group">
+                    <label for="followHeight">Follow Height: <span id="followHeightValue">5</span></label>
+                    <input type="range" id="followHeight" min="0" max="20" value="5" step="1">
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <button class="accordion-header">
+                <span>⚙️ Settings</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-content">
+                <div class="control-group">
+                    <label for="presetName">Preset Name:</label>
+                    <input type="text" id="presetName" placeholder="Enter preset name..." maxlength="30">
+                </div>
+                <div class="control-group">
+                    <button id="savePresetBtn" class="action-btn">💾 Save Preset</button>
+                    <button id="loadPresetBtn" class="action-btn">📂 Load Preset</button>
+                </div>
+                <div class="control-group">
+                    <label for="savedPresets">Saved Presets:</label>
+                    <select id="savedPresets">
+                        <option value="">-- Select a preset --</option>
+                    </select>
+                    <button id="deletePresetBtn" class="action-btn">🗑️ Delete</button>
+                </div>
+                <div class="control-group">
+                    <button id="resetBtn" class="action-btn">🔄 Reset Simulation</button>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <p>FPS: <span id="fps">60</span></p>
+                <p>🎮 <strong>Mouse Controls:</strong></p>
+                <p>Left drag - Rotate camera</p>
+                <p>Right drag - Pan camera</p>
+                <p>Scroll - Zoom in/out</p>
+                <p>Press <kbd>H</kbd> to hide controls</p>
+                <p>Press <kbd>F</kbd> for fullscreen</p>
+                <p>Press <kbd>Space</kbd> to pause</p>
+                <p>Press <kbd>M</kbd> to switch bird/fish</p>
+                <p>Press <kbd>C</kbd> to toggle center attraction</p>
+                <p>Press <kbd>V</kbd> to toggle group centers</p>
+                <p>Press <kbd>B</kbd> to switch camera mode</p>
+                <p>Press <kbd>N</kbd>/<kbd>P</kbd> to switch birds</p>
+            </div>
+        </div>
+
+        <div id="stats" class="stats-panel">
+            <div>Birds: <span id="birdCountStat">0</span></div>
+            <div>FPS: <span id="fpsStat">60</span></div>
+            <div>Draw Calls: <span id="drawCalls">0</span></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script type="module" src="js/main-3d.js"></script>
+</body>
+</html>

@@ -39,8 +39,28 @@ body {
     overflow-y: auto;
 }
 
+.left-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 280px;
+    background: rgba(20, 20, 30, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
 .control-panel.hidden {
     transform: translateX(350px);
+    opacity: 0;
+}
+
+.left-panel.hidden {
+    transform: translateX(-320px);
     opacity: 0;
 }
 
